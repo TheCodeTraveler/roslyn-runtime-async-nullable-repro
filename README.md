@@ -4,12 +4,22 @@ With `runtime-async=on`, awaiting a `Task?` reports CS8604 (against `AsyncHelper
 
 ## Repro
 
+One command (prints 4 warnings: 3x CS8604, 1x CS8602):
+
+```bash
+dotnet build -c Release -p:RuntimeAsync=on --no-incremental
+```
+
+`-p:RuntimeAsync=off` (the default build) prints the classic 2x CS8602 instead.
+
+Scripted legs that compare against the expected files:
+
 ```bash
 ./run-leg.sh off expected/off.txt results/control   # classic async: exit 0
 ./run-leg.sh on  expected/on-bug.txt results/bug    # runtime async: exit 0 = bug shown
 ```
 
-Requires SDK 11.0.100 (`global.json`, csc 5.12.0). Same source, only `-p:RuntimeAsync=on` (adds `Features=runtime-async=on`) differs.
+Versions: SDK 11.0.100 (latest, 2026-11-10, pinned in `global.json`), Roslyn 5.12.0-1.26529.118 (297acf93), net11.0. Runtime async is opt-in in .NET 11 (`Features=runtime-async=on`), so the off leg is the default build. Same source in both legs; only `-p:RuntimeAsync` differs.
 
 ## Observed vs expected
 
