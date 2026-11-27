@@ -1,0 +1,2 @@
+Repro.cs(10,15): warning CS8602: Dereference of a possibly null reference.
+Repro.cs(17,15): warning CS8602: Dereference of a possibly null reference.

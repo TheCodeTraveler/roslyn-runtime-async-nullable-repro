@@ -1,0 +1,38 @@
+name: repro
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET SDK from global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Run control leg (runtime async OFF, classic CS8602 diagnostics)
+        id: control
+        continue-on-error: true
+        run: ./run-leg.sh off expected/off.txt results/control
+      - name: Run bug leg (runtime async ON, bug present)
+        id: bug
+        continue-on-error: true
+        run: ./run-leg.sh on expected/on-bug.txt results/bug
+      - name: Assert both legs and write summary
+        if: always()
+        run: |
+          {
+            echo "| Leg | Expected | Result |"
+            echo "|---|---|---|"
+            echo "| control (runtime-async=off) | 2x CS8602 | ${{ steps.control.outcome }} (success = matched) |"
+            echo "| bug (runtime-async=on) | 3x CS8604 + 1x CS8602 (bug shown) | ${{ steps.bug.outcome }} (success = bug shown) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          test "${{ steps.control.outcome }}" = success && test "${{ steps.bug.outcome }}" = success
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/

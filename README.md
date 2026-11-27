@@ -1,0 +1,36 @@
+# roslyn-runtime-async-nullable-repro
+
+With `runtime-async=on`, awaiting a `Task?` reports CS8604 (against `AsyncHelpers.Await`) instead of CS8602, and the task is not marked not-null afterwards, so later uses warn again.
+
+## Repro
+
+```bash
+./run-leg.sh off expected/off.txt results/control   # classic async: exit 0
+./run-leg.sh on  expected/on-bug.txt results/bug    # runtime async: exit 0 = bug shown
+```
+
+Requires SDK 11.0.100 (`global.json`, csc 5.12.0). Same source, only `-p:RuntimeAsync=on` (adds `Features=runtime-async=on`) differs.
+
+## Observed vs expected
+
+| | runtime-async=off (expected) | runtime-async=on (observed) |
+|---|---|---|
+| `await t;` (t is `Task?`) | CS8602 | CS8604 "parameter 'task' in 'void AsyncHelpers.Await(Task task)'" |
+| second `await t;` | none | CS8604 again |
+| `t.IsCompleted` after `await t` | none | CS8602 |
+
+Also: `#pragma`/`NoWarn`/`WarningsAsErrors` entries for CS8602 stop applying, so flipping the switch can break a warnings-as-errors build.
+
+## Legs
+
+- Control: runtime async off, must produce exactly the 2 expected CS8602 warnings.
+- Bug: runtime async on, must produce exactly the 4 warnings in `expected/on-bug.txt`.
+- Each leg fails if the build did not succeed. CI is green only when both match; the job summary lists each leg.
+- Fix leg: none. The fix is in the compiler, not applicable from user code.
+
+CI: (run link added after the first run)
+Upstream issue: (to be filed)
+
+## Root cause and fix
+
+`NullableWalker.VisitAwaitableInfo` (`GetAwaiter is null` branch) visits the lowered `AsyncHelpers.Await(operand)` call, so the operand gets an argument check (CS8604) and no state is learned. The classic branch visits `GetAwaiter()` as a receiver (CS8602, marks not-null). Fix: in that branch, check the operand as a receiver first, then visit the call.

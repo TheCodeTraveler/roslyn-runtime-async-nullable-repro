@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Features Condition="'$(RuntimeAsync)' == 'on'">$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+</Project>

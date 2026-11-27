@@ -1,0 +1,4 @@
+Repro.cs(10,15): warning CS8604: Possible null reference argument for parameter 'task' in 'void AsyncHelpers.Await(Task task)'.
+Repro.cs(11,15): warning CS8604: Possible null reference argument for parameter 'task' in 'void AsyncHelpers.Await(Task task)'.
+Repro.cs(17,15): warning CS8604: Possible null reference argument for parameter 'task' in 'void AsyncHelpers.Await(Task task)'.
+Repro.cs(18,16): warning CS8602: Dereference of a possibly null reference.
