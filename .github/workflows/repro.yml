@@ -21,8 +21,8 @@ jobs:
         run: dotnet restore
       - name: Build both modes
         run: |
-          dotnet build -c Release --no-restore -p:RuntimeAsync=off
-          dotnet build -c Release --no-restore -p:RuntimeAsync=on
+          dotnet build -c Release --no-restore --no-incremental -p:RuntimeAsync=off
+          dotnet build -c Release --no-restore --no-incremental -p:RuntimeAsync=on
       - name: Run control leg (runtime async OFF, classic CS8602 diagnostics)
         id: control
         continue-on-error: true

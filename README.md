@@ -15,6 +15,7 @@ dotnet build -c Release -p:RuntimeAsync=on --no-incremental
 Scripted legs that compare against the expected files:
 
 ```bash
+dotnet restore
 ./run-leg.sh off expected/off.txt results/control   # classic async: exit 0
 ./run-leg.sh on  expected/on-bug.txt results/bug    # runtime async: exit 0 = bug shown
 ```
