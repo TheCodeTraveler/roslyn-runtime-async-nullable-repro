@@ -40,7 +40,7 @@ Also: `#pragma`/`NoWarn`/`WarningsAsErrors` entries for CS8602 stop applying, so
 - Fix leg: none. The fix is in the compiler, not applicable from user code.
 
 CI: https://github.com/TheCodeTraveler/roslyn-runtime-async-nullable-repro/actions/runs/45944906410 (green = both legs print exactly their expected warnings)
-Upstream issue: (to be filed)
+Upstream issue: https://github.com/dotnet/roslyn/issues/86715
 
 ## Root cause and fix
 
