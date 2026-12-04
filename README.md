@@ -39,7 +39,7 @@ Also: `#pragma`/`NoWarn`/`WarningsAsErrors` entries for CS8602 stop applying, so
 - Each leg fails if the build did not succeed. CI is green only when both match; the job summary lists each leg.
 - Fix leg: none. The fix is in the compiler, not applicable from user code.
 
-CI: (run link added after the first run)
+CI: https://github.com/TheCodeTraveler/roslyn-runtime-async-nullable-repro/actions/runs/45944906410 (green = both legs print exactly their expected warnings)
 Upstream issue: (to be filed)
 
 ## Root cause and fix
